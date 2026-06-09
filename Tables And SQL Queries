@@ -1,0 +1,229 @@
+
+
+USE DBSproject;
+
+-- STUDENT TABLE
+CREATE TABLE Student (
+    Student_Id      INT PRIMARY KEY,
+    Name            VARCHAR(100) NOT NULL,
+    Email           VARCHAR(100) NOT NULL UNIQUE,
+    Enrollment_Date DATE NOT NULL
+);
+
+-- INSTRUCTOR TABLE
+CREATE TABLE Instructor (
+    Instructor_Id   INT PRIMARY KEY,
+    Name            VARCHAR(100) NOT NULL,
+    Email           VARCHAR(100) NOT NULL UNIQUE,
+    Department      VARCHAR(80) NOT NULL
+);
+
+-- COURSE TABLE
+CREATE TABLE Course (
+    Course_Id     INT PRIMARY KEY,
+    Title         VARCHAR(120) NOT NULL,
+    Credit_Hours  INT NOT NULL CHECK (Credit_Hours BETWEEN 1 AND 6),
+    Description   TEXT
+);
+
+-- ENROLLMENT TABLE
+CREATE TABLE Enrollment (
+    Enrollment_Id   INT PRIMARY KEY,
+    Student_Id      INT NOT NULL,
+    Course_Id       INT NOT NULL,
+    Enrollment_Date DATE NOT NULL,
+    Grade           CHAR(2),
+    UNIQUE (Student_Id, Course_Id)
+);
+
+-- ASSIGNMENT TABLE
+CREATE TABLE Assignment (
+    Assignment_Id INT PRIMARY KEY,
+    Course_Id     INT NOT NULL,
+    Title         VARCHAR(120) NOT NULL,
+    Description   TEXT,
+    Due_Date      DATE NOT NULL
+);
+
+-- SUBMISSION TABLE
+CREATE TABLE Submission (
+    Submission_Id   INT PRIMARY KEY,
+    Assignment_Id   INT NOT NULL,
+    Student_Id      INT NOT NULL,
+    Submission_Code TEXT,
+    Grade           CHAR(2),
+    Submission_Date DATE NOT NULL
+);
+
+-- COURSE INSTRUCTOR TABLE
+CREATE TABLE CourseInstructor (
+    Course_Id     INT NOT NULL,
+    Instructor_Id INT NOT NULL,
+    PRIMARY KEY (Course_Id, Instructor_Id)
+);
+
+-- FOREIGN KEY CONSTRAINTS
+ALTER TABLE Enrollment
+    ADD CONSTRAINT fk_enr_student FOREIGN KEY (Student_Id) REFERENCES Student(Student_Id);
+
+ALTER TABLE Enrollment
+    ADD CONSTRAINT fk_enr_course FOREIGN KEY (Course_Id) REFERENCES Course(Course_Id);
+
+ALTER TABLE Assignment
+    ADD CONSTRAINT fk_asn_course FOREIGN KEY (Course_Id) REFERENCES Course(Course_Id);
+
+ALTER TABLE Submission
+    ADD CONSTRAINT fk_sub_assignment FOREIGN KEY (Assignment_Id) REFERENCES Assignment(Assignment_Id);
+
+ALTER TABLE Submission
+    ADD CONSTRAINT fk_sub_student FOREIGN KEY (Student_Id) REFERENCES Student(Student_Id);
+
+ALTER TABLE CourseInstructor
+    ADD CONSTRAINT fk_ci_course FOREIGN KEY (Course_Id) REFERENCES Course(Course_Id);
+
+ALTER TABLE CourseInstructor
+    ADD CONSTRAINT fk_ci_instructor FOREIGN KEY (Instructor_Id) REFERENCES Instructor(Instructor_Id);
+
+
+	-- STUDENT DATA
+INSERT INTO Student (Student_Id, Name, Email, Enrollment_Date) VALUES
+(1, 'Ali Khan', 'ali.khan@example.com', '2023-01-01'),
+(2, 'Sara Ahmed', 'sara.ahmed@example.com', '2023-01-01'),
+(3, 'Usman Tariq', 'usman.tariq@example.com', '2023-01-02'),
+(4, 'Areeba Shahid', 'areeba.shahid@example.com', '2023-01-02'),
+(5, 'Bilal Hussain', 'bilal.hussain@example.com', '2023-01-03'),
+(6, 'Maria Iqbal', 'maria.iqbal@example.com', '2023-01-03'),
+(7, 'Zain Raza', 'zain.raza@example.com', '2023-01-04'),
+(8, 'Nida Malik', 'nida.malik@example.com', '2023-01-04'),
+(9, 'Danish Qureshi', 'danish.q@example.com', '2023-01-05'),
+(10, 'Hassan Rafiq', 'hassan.rafiq@example.com', '2023-01-05');
+
+-- INSTRUCTOR DATA
+INSERT INTO Instructor (Instructor_Id, Name, Email, Department) VALUES
+(1, 'Dr. Aisha Siddiqui', 'aisha.s@example.com', 'CS'),
+(2, 'Dr. Imran Latif', 'imran.l@example.com', 'CS'),
+(3, 'Prof. Usman Ali', 'usman.ali@example.com', 'Software Eng'),
+(4, 'Dr. Kiran Zaidi', 'kiran.z@example.com', 'AI'),
+(5, 'Prof. Hamza Rauf', 'hamza.r@example.com', 'Networks'),
+(6, 'Dr. Lubna Shah', 'lubna.s@example.com', 'HCI'),
+(7, 'Prof. Salman Naseer', 'salman.n@example.com', 'Math'),
+(8, 'Dr. Yasmin Iqbal', 'yasmin.i@example.com', 'SE'),
+(9, 'Prof. Faisal Khan', 'faisal.k@example.com', 'CS'),
+(10, 'Dr. Raza Khalid', 'raza.k@example.com', 'AI');
+
+-- COURSE DATA
+INSERT INTO Course (Course_Id, Title, Credit_Hours, Description) VALUES
+(1, 'Intro to CS', 3, 'Basics of computers'),
+(2, 'Data Structures', 3, 'Lists and Trees'),
+(3, 'Databases', 3, 'SQL and ERD'),
+(4, 'AI Basics', 4, 'Logic and Search'),
+(5, 'Web Development', 3, 'HTML/CSS/JS'),
+(6, 'Software Eng', 3, 'SDLC and models'),
+(7, 'Networks', 3, 'OSI and TCP/IP'),
+(8, 'Discrete Math', 3, 'Logic and Sets'),
+(9, 'HCI', 3, 'Design principles'),
+(10, 'Machine Learning', 3, 'Supervised models');
+
+-- ENROLLMENT DATA
+INSERT INTO Enrollment (Enrollment_Id, Student_Id, Course_Id, Enrollment_Date, Grade) VALUES
+(1, 1, 3, '2023-02-01', 'A'),
+(2, 2, 3, '2023-02-01', 'B'),
+(3, 3, 2, '2023-02-02', 'B+'),
+(4, 4, 1, '2023-02-02', 'A-'),
+(5, 5, 4, '2023-02-03', 'B+'),
+(6, 6, 5, '2023-02-03', 'A'),
+(7, 7, 6, '2023-02-04', NULl),
+(8, 8, 7, '2023-02-04', NULL),
+(9, 9, 8, '2023-02-05', NULL),
+(10, 10, 9, '2023-02-05', NULL);
+
+-- ASSIGNMENT DATA 
+INSERT INTO Assignment (Assignment_Id, Course_Id, Title, Description, Due_Date) VALUES
+(1, 3, 'SQL Basics', 'Write simple SELECT queries', '2023-03-01'),
+(2, 3, 'ER Diagram', 'Design an ERD for a shop', '2023-03-10'),
+(3, 2, 'Linked Lists', 'Implement single linked list', '2023-03-15'),
+(4, 1, 'Intro Quiz', 'Multiple choice quiz', '2023-03-20'),
+(5, 4, 'AI Concepts', 'Define AI types', '2023-03-22'),
+(6, 5, 'HTML Page', 'Create personal website', '2023-03-25'),
+(7, 6, 'SDLC Models', 'Explain SDLC types', '2023-03-27'),
+(8, 7, 'Subnet Practice', 'Do subnetting exercises', '2023-03-29'),
+(9, 8, 'Set Theory', 'Solve basic set problems', '2023-04-01'),
+(10, 9, 'UI Design', 'Sketch app UI', '2023-04-05');
+
+-- SUBMISSION DATA
+INSERT INTO Submission (Submission_Id, Assignment_Id, Student_Id, Submission_Code, Grade, Submission_Date) VALUES
+(1, 1, 1, 'link1', 'A', '2023-02-28'),
+(2, 1, 2, 'link2', 'B+', '2023-02-28'),
+(3, 2, 1, 'link3', 'A-', '2023-03-09'),
+(4, 3, 3, 'link4', 'A', '2023-03-14'),
+(5, 4, 4, 'link5', 'B', '2023-03-19'),
+(6, 5, 5, 'link6', 'B+', '2023-03-21'),
+(7, 6, 6, 'link7', 'A', '2023-03-24'),
+(8, 7, 7, 'link8', NULL, '2023-03-26'),
+(9, 8, 8, 'link9', NULL, '2023-03-28'),
+(10, 9, 9, 'link10', NULL, '2023-04-01');
+
+-- COURSE-INSTRUCTOR DATA
+INSERT INTO CourseInstructor (Course_Id, Instructor_Id) VALUES
+(1, 1),
+(2, 2),
+(3, 3),
+(4, 4),
+(5, 5),
+(6, 6),
+(7, 7),
+(8, 8),
+(9, 9),
+(10, 10);
+
+select*from student 
+select*from Assignment
+select*from Course
+select*from CourseInstructor
+select*from Instructor
+select*from student Submission
+
+
+
+
+--alter queries
+
+-- 1. Change a column’s data type
+ALTER TABLE Instructor
+ALTER COLUMN Department VARCHAR(100);
+
+-- 2. Add a primary key (if the table was created without one)
+ALTER TABLE Course
+ADD CONSTRAINT pk_course PRIMARY KEY (Course_Id);
+
+-- 3. Add a foreign key
+ALTER TABLE Assignment
+ADD CONSTRAINT fk_assignment_course FOREIGN KEY (Course_Id) REFERENCES Course(Course_Id);
+
+-- 4. Drop a foreign key
+ALTER TABLE Assignment
+DROP CONSTRAINT fk_assignment_course 
+
+-- 5. Drop a column
+ALTER TABLE Assignment
+DROP COLUMN Description;
+
+-- 6. Rename a column
+EXEC sp_rename 'Student.Name', 'Full_Name', 'COLUMN';
+
+-- 7. Add a unique constraint
+ALTER TABLE Instructor
+ADD CONSTRAINT unique_email UNIQUE (Email);
+
+-- 8. Rename a table
+EXEC sp_rename 'Course', 'Course_Details';
+
+-- 9. Add a new column
+ALTER TABLE Student
+ADD Phone_Number VARCHAR(15);
+
+
+select name from Instructor i ,  course c
+ where c.Course_Id=i.Instructor_Id
+
+
